@@ -8,7 +8,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
-## Unreleased
+## v0.151.0
 
 - feat: add the `TaskTypePi` task type (`"pi"`) so the pi runtime's domain work can be named distinctly from `llm`, which currently spans the `agent-claude` and `agent-pi` binaries. `Validate()` already admits it (`^[a-z0-9-]+$`). Change set: `agent_task-type.go`, `agent_task-type_test.go`, `CHANGELOG.md`. Task: e3f8e09d-6502-4943-a222-86871e6bc1a2
 
