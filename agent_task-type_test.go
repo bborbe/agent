@@ -32,6 +32,7 @@ var _ = Describe("TaskType", func() {
 			Entry("backtest constant", lib.TaskTypeBacktest),
 			Entry("hypothesis constant", lib.TaskTypeHypothesis),
 			Entry("trade-analysis constant", lib.TaskTypeTradeAnalysis),
+			Entry("pi constant", lib.TaskTypePi),
 			Entry("oauth-probe constant", lib.TaskTypeOAuthProbe),
 			Entry("healthcheck constant", lib.TaskTypeHealthcheck),
 			Entry(
