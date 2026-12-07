@@ -56,6 +56,8 @@ const (
 	TaskTypeHypothesis TaskType = "hypothesis"
 	// TaskTypeTradeAnalysis is the task type for trade analysis jobs.
 	TaskTypeTradeAnalysis TaskType = "trade-analysis"
+	// TaskTypePi is the task type for the pi runtime's domain work.
+	TaskTypePi TaskType = "pi"
 	// TaskTypeOAuthProbe is the task type for OAuth probe health-check jobs.
 	//
 	// Deprecated: use TaskTypeHealthcheck.
