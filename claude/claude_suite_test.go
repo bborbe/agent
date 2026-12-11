@@ -19,6 +19,11 @@ func TestClaude(t *testing.T) {
 	format.TruncatedDiff = false
 	RegisterFailHandler(Fail)
 	suiteConfig, reporterConfig := GinkgoConfiguration()
-	suiteConfig.Timeout = 60 * time.Second
+	// 120s, not 60s: the suite spawns real `claude` subprocesses, and under
+	// -race (which `make test` runs) it sits within seconds of the old bound —
+	// measured 2026-12-11, the suite timed out at 60s with 138 specs passed and
+	// none failing. The wrapper-runner specs added no slow work; the suite was
+	// already at the edge.
+	suiteConfig.Timeout = 120 * time.Second
 	RunSpecs(t, "Claude Suite", suiteConfig, reporterConfig)
 }
