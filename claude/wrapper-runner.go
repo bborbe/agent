@@ -219,6 +219,7 @@ func (r *wrapperRunner) subscribe(
 	req.Header.Set("Accept", "text/event-stream")
 	// The event stream outlives any fixed client timeout by design; a long turn
 	// is silence, not a dead connection.
+	//nolint:bodyclose // closed by streamEvents, which owns resp.Body from here
 	resp, err := (&http.Client{}).Do(req)
 	if err != nil {
 		return nil, nil, errors.Wrap(ctx, err, "open wrapper event stream")
@@ -232,11 +233,7 @@ func (r *wrapperRunner) subscribe(
 
 	events := make(chan claudeEvent)
 	done := make(chan struct{})
-	go func() {
-		defer close(events)
-		defer resp.Body.Close()
-		scanEvents(ctx, resp.Body, events, done)
-	}()
+	go streamEvents(ctx, resp, events, done)
 	cancel := func() {
 		select {
 		case <-done:
@@ -339,6 +336,21 @@ func wrapperError(resp *http.Response) string {
 		return fmt.Sprintf("%s: %s", body.Error.Code, body.Error.Message)
 	}
 	return resp.Status
+}
+
+// streamEvents owns the event stream's response for the life of the stream: it
+// closes the body and the channel when the stream ends, so the caller never has
+// to. The response is passed whole rather than as its body so the ownership of
+// the body stays visible in one place.
+func streamEvents(
+	ctx context.Context,
+	resp *http.Response,
+	events chan<- claudeEvent,
+	done <-chan struct{},
+) {
+	defer resp.Body.Close()
+	defer close(events)
+	scanEvents(ctx, resp.Body, events, done)
 }
 
 // scanEvents parses an SSE body into claudeEvent values. It recognises the two

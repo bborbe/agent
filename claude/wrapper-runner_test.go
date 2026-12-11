@@ -65,13 +65,16 @@ func (f *fakeWrapper) handler() http.Handler {
 			w.WriteHeader(http.StatusNoContent)
 		}
 	})
-	mux.HandleFunc("/api/1.0/sessions/sess-1/message", func(w http.ResponseWriter, r *http.Request) {
-		f.mu.Lock()
-		_ = json.NewDecoder(r.Body).Decode(&f.messageBody)
-		f.mu.Unlock()
-		w.WriteHeader(http.StatusAccepted)
-		_, _ = w.Write([]byte(`{"status":"sent"}`))
-	})
+	mux.HandleFunc(
+		"/api/1.0/sessions/sess-1/message",
+		func(w http.ResponseWriter, r *http.Request) {
+			f.mu.Lock()
+			_ = json.NewDecoder(r.Body).Decode(&f.messageBody)
+			f.mu.Unlock()
+			w.WriteHeader(http.StatusAccepted)
+			_, _ = w.Write([]byte(`{"status":"sent"}`))
+		},
+	)
 	mux.HandleFunc("/api/1.0/sessions/sess-1/events", func(w http.ResponseWriter, r *http.Request) {
 		f.mu.Lock()
 		events := f.events

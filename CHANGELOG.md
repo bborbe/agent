@@ -12,6 +12,8 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 
 - feat: **a `ClaudeRunner` whose child is spawned and supervised by a `claude-wrapper` daemon.** `claude.NewWrapperClaudeRunner(baseURL, config)` is the pod-local migration of the one-shot runner: the same `ClaudeRunnerConfig`, but the child is a wrapper session (`POST /api/1.0/sessions`, `POST …/message`, `DELETE …/{id}`) instead of a direct `claude` exec. The turn's answer is read from the session's event stream, because the wrapper's message route is fire-and-forget. The runner logs the wrapper's own session id, state and cwd (read from `GET /api/1.0/sessions`) so a job's pod log carries the evidence that its Claude session is wrapper-hosted. `AllowedTools` travels as the child's `--allowedTools` and forces `permission_mode=dontAsk`, because the wrapper's default (`bypassPermissions`) would silently widen a restricted child. Change set: `claude/wrapper-runner.go`, `claude/wrapper-runner_test.go`, `CHANGELOG.md`. Task: 9c4e7a2b-3f61-4d08-b5a2-6e1f0c9d7a34
 
+- chore: bump `golang.org/x/net` v0.62.0 → v0.64.0 (with `x/sync`, `x/sys`, `x/term`, `x/text`), clearing GO-2026-7051 — excessive CPU consumption in IDNA processing, reachable from the wrapper runner's `http.Client.Do`. The advisory postdates the last master CI run, so `make vulncheck` fails on master too until this lands.
+
 ## v0.151.0
 
 - feat: add the `TaskTypePi` task type (`"pi"`) so the pi runtime's domain work can be named distinctly from `llm`, which currently spans the `agent-claude` and `agent-pi` binaries. `Validate()` already admits it (`^[a-z0-9-]+$`). Change set: `agent_task-type.go`, `agent_task-type_test.go`, `CHANGELOG.md`. Task: e3f8e09d-6502-4943-a222-86871e6bc1a2
