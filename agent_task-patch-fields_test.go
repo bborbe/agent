@@ -51,8 +51,8 @@ var _ = Describe("TaskPatchFields", func() {
 
 	It("has the expected size for each set", func() {
 		Expect(lib.TaskTypedFields()).To(HaveLen(20))
-		Expect(lib.TaskPipelineFields()).To(HaveLen(48))
-		Expect(lib.TaskPatchFields()).To(HaveLen(68))
+		Expect(lib.TaskPipelineFields()).To(HaveLen(49))
+		Expect(lib.TaskPatchFields()).To(HaveLen(69))
 	})
 
 	It("returns an independent copy from TaskTypedFields", func() {
@@ -100,6 +100,14 @@ var _ = Describe("TaskPatchFields", func() {
 			func() {
 				Expect(lib.TaskPatchFieldAdmitted("created")).To(BeTrue())
 				Expect(lib.TaskPatchFields()).To(HaveKey("created"))
+			},
+		)
+
+		It(
+			"running is the board work-on's session marker, written after the daily-note flip, so a refusal there answers a completed write with a 500",
+			func() {
+				Expect(lib.TaskPatchFieldAdmitted("running")).To(BeTrue())
+				Expect(lib.TaskPipelineFields()).To(HaveKey("running"))
 			},
 		)
 

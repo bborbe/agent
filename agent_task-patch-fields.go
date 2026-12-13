@@ -33,7 +33,7 @@ var taskTypedFields = map[string]bool{
 var taskPipelineFields = map[string]bool{
 	"trigger_scope": true, "trigger_count": true, "max_triggers": true,
 	"current_job": true, "claude_session_id": true, "job_started_at": true,
-	"spawn_notification": true, "queued_at": true, "aborted_reason": true,
+	"running": true, "spawn_notification": true, "queued_at": true, "aborted_reason": true,
 	"gate_successor": true, "target_vault": true, "previous_assignee": true,
 	"retry_count": true, "last_result_status": true, "completed_date": true,
 	"processed_at": true, "superseded_by": true, "base_ref": true,
