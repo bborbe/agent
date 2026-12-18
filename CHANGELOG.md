@@ -8,7 +8,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
-## Unreleased
+## v0.154.0
 
 - feat: admit `trigger_count_job` in the task PATCH field rule so the task controller's increment-frontmatter PATCH can record the Job of the last counted `trigger_count` bump instead of being refused `400 unknown_field` and dropped whole; it joins `taskPipelineFields` beside the other trigger keys, since the vault API stores and carries it without interpreting it.
 
