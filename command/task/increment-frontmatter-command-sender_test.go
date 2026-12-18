@@ -68,17 +68,31 @@ var _ = Describe("IncrementFrontmatterCommandSender", func() {
 		Expect(err.Error()).To(ContainSubstring("kafka down"))
 	})
 
-	Context("defaultVault substitution", func() {
-		// publishedCmd decodes the embedded IncrementFrontmatterCommand from the
-		// most recent published CommandObject. It captures ctx and fakeSender
-		// from the outer BeforeEach and reads the most recent call.
-		publishedCmd := func() task.IncrementFrontmatterCommand {
-			_, cmdObj := fakeSender.SendCommandObjectArgsForCall(0)
-			var got task.IncrementFrontmatterCommand
-			Expect(cmdObj.Command.Data.MarshalInto(ctx, &got)).To(Succeed())
-			return got
-		}
+	// publishedCmd decodes the embedded IncrementFrontmatterCommand from the
+	// most recent published CommandObject. It captures ctx and fakeSender
+	// from the outer BeforeEach and reads the most recent call.
+	publishedCmd := func() task.IncrementFrontmatterCommand {
+		_, cmdObj := fakeSender.SendCommandObjectArgsForCall(0)
+		var got task.IncrementFrontmatterCommand
+		Expect(cmdObj.Command.Data.MarshalInto(ctx, &got)).To(Succeed())
+		return got
+	}
 
+	Context("JobName propagation", func() {
+		It("JobName survives publish path", func() {
+			fakeSender.SendCommandObjectReturns(nil)
+			cmd := task.IncrementFrontmatterCommand{
+				TaskIdentifier: lib.TaskIdentifier("task-1"),
+				Field:          "trigger_count",
+				Delta:          1,
+				JobName:        "job-abc-123",
+			}
+			Expect(sender.SendCommand(ctx, cmd)).To(Succeed())
+			Expect(publishedCmd().JobName).To(Equal("job-abc-123"))
+		})
+	})
+
+	Context("defaultVault substitution", func() {
 		It("defaultVault 'personal' fills empty TargetVault", func() {
 			fakeSender.SendCommandObjectReturns(nil)
 			localSender := task.NewIncrementFrontmatterCommandSender(fakeSender, "personal")

@@ -29,6 +29,12 @@ type IncrementFrontmatterCommand struct {
 	// semantics as the result path), so legacy unstamped producers keep working.
 	// Wire format uses omitempty so legacy producers that never set it stay byte-compatible.
 	TargetVault string `json:"targetVault,omitempty"`
+	// JobName is the Job this increment is for.
+	// Empty value means an unconditional increment (the pre-change behaviour,
+	// kept for legacy producers). When set, the consumer may record it to make
+	// a repeat increment for the same task and Job a no-op.
+	// Wire format uses omitempty so legacy producers that never set it stay byte-compatible.
+	JobName string `json:"jobName,omitempty"`
 }
 
 // Validate enforces IncrementFrontmatterCommand schema rules before publishing.
