@@ -32,7 +32,8 @@ var taskTypedFields = map[string]bool{
 // list the API did not already accept.
 var taskPipelineFields = map[string]bool{
 	"trigger_scope": true, "trigger_count": true, "max_triggers": true,
-	"current_job": true, "claude_session_id": true, "job_started_at": true,
+	"trigger_count_job": true,
+	"current_job":       true, "claude_session_id": true, "job_started_at": true,
 	"running": true, "spawn_notification": true, "queued_at": true, "aborted_reason": true,
 	"gate_successor": true, "target_vault": true, "previous_assignee": true,
 	"retry_count": true, "last_result_status": true, "completed_date": true,

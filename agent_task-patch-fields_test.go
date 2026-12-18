@@ -51,8 +51,8 @@ var _ = Describe("TaskPatchFields", func() {
 
 	It("has the expected size for each set", func() {
 		Expect(lib.TaskTypedFields()).To(HaveLen(20))
-		Expect(lib.TaskPipelineFields()).To(HaveLen(49))
-		Expect(lib.TaskPatchFields()).To(HaveLen(69))
+		Expect(lib.TaskPipelineFields()).To(HaveLen(50))
+		Expect(lib.TaskPatchFields()).To(HaveLen(70))
 	})
 
 	It("returns an independent copy from TaskTypedFields", func() {
@@ -108,6 +108,14 @@ var _ = Describe("TaskPatchFields", func() {
 			func() {
 				Expect(lib.TaskPatchFieldAdmitted("running")).To(BeTrue())
 				Expect(lib.TaskPipelineFields()).To(HaveKey("running"))
+			},
+		)
+
+		It(
+			"trigger_count_job records the Job of the last counted trigger bump, admitted so the controller's increment-frontmatter PATCH is not refused whole",
+			func() {
+				Expect(lib.TaskPatchFieldAdmitted("trigger_count_job")).To(BeTrue())
+				Expect(lib.TaskPipelineFields()).To(HaveKey("trigger_count_job"))
 			},
 		)
 
