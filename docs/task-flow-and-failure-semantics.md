@@ -157,7 +157,7 @@ default (failed):
 
 **Over-count tolerance**: if `PublishIncrementTriggerCount` succeeds but the subsequent `SpawnJob` call fails, `trigger_count` has been incremented by 1 while no Job ran. This is expected and bounded — `max_triggers` absorbs at most one over-count per attempt. No rollback or compensation is attempted.
 
-**Byte-identical output protection**: because `trigger_count` is incremented via an atomic `IncrementFrontmatterCommand` (never idempotent at the controller level), even identical task files produce a distinct write, preventing the executor from looping indefinitely on byte-identical agent output.
+**Byte-identical output protection**: because `trigger_count` is incremented via an atomic `IncrementFrontmatterCommand`, even identical task files produce a distinct write, preventing the executor from looping indefinitely on byte-identical agent output. The command carries an optional `jobName`; when it is set, the controller may skip a repeat increment for the same task and Job, while an empty `jobName` keeps the unconditional increment.
 
 ### Spawn collision (idempotency)
 

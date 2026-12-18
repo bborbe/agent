@@ -113,6 +113,37 @@ var _ = Describe("IncrementFrontmatterCommand", func() {
 		Expect(json.Unmarshal(data, &got)).To(Succeed())
 		Expect(got.TargetVault).To(Equal("personal"))
 	})
+
+	It("round-trips with empty JobName: marshaled JSON has no jobName key", func() {
+		cmd := task.IncrementFrontmatterCommand{
+			TaskIdentifier: lib.TaskIdentifier("task-nojob"),
+			Field:          "trigger_count",
+			Delta:          1,
+		}
+		data, err := json.Marshal(cmd)
+		Expect(err).To(BeNil())
+		Expect(string(data)).NotTo(ContainSubstring("jobName"))
+
+		var got task.IncrementFrontmatterCommand
+		Expect(json.Unmarshal(data, &got)).To(Succeed())
+		Expect(got.JobName).To(BeEmpty())
+	})
+
+	It("round-trips with explicit JobName: JSON contains jobName value", func() {
+		cmd := task.IncrementFrontmatterCommand{
+			TaskIdentifier: lib.TaskIdentifier("task-job"),
+			Field:          "trigger_count",
+			Delta:          1,
+			JobName:        "job-abc-123",
+		}
+		data, err := json.Marshal(cmd)
+		Expect(err).To(BeNil())
+		Expect(string(data)).To(ContainSubstring(`"jobName":"job-abc-123"`))
+
+		var got task.IncrementFrontmatterCommand
+		Expect(json.Unmarshal(data, &got)).To(Succeed())
+		Expect(got.JobName).To(Equal("job-abc-123"))
+	})
 })
 
 var _ = Describe("IncrementFrontmatterCommand.Validate", func() {
@@ -176,6 +207,26 @@ var _ = Describe("IncrementFrontmatterCommand.Validate", func() {
 			Delta:          1,
 		}
 		Expect(cmd.Validate(ctx)).To(HaveOccurred())
+	})
+
+	It("valid: non-empty JobName succeeds", func() {
+		cmd := task.IncrementFrontmatterCommand{
+			TaskIdentifier: lib.TaskIdentifier("task-1"),
+			Field:          "counter",
+			Delta:          1,
+			JobName:        "job-abc-123",
+		}
+		Expect(cmd.Validate(ctx)).To(Succeed())
+	})
+
+	It("valid: empty JobName succeeds", func() {
+		cmd := task.IncrementFrontmatterCommand{
+			TaskIdentifier: lib.TaskIdentifier("task-1"),
+			Field:          "counter",
+			Delta:          1,
+			JobName:        "",
+		}
+		Expect(cmd.Validate(ctx)).To(Succeed())
 	})
 
 	DescribeTable("TargetVault empty value is valid",
