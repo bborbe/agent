@@ -107,8 +107,8 @@ gh repo create bborbe/<name> --public \
 Then clone:
 
 ```bash
-git clone git@github.com:bborbe/<name>.git ~/Documents/workspaces/<name>
-cd ~/Documents/workspaces/<name>
+git clone git@github.com:bborbe/<name>.git $HOME/code/<name>
+cd $HOME/code/<name>
 ```
 
 ### Phase 3 — gh API error handling
@@ -151,12 +151,12 @@ Refresh the module graph (in the cloned dir):
 rm go.sum && go mod tidy
 ```
 
-**MANDATORY enforceable check**: invoke the `Task` tool with `subagent_type: 'coding:simple-bash-runner'` to run `cd ~/Documents/workspaces/<name> && make precommit`. This is NOT a documentation suggestion — the skill MUST issue the Task tool call. Without it, the Phase 4 stop-on-failure contract below is unenforceable.
+**MANDATORY enforceable check**: invoke the `Task` tool with `subagent_type: 'coding:simple-bash-runner'` to run `cd $HOME/code/<name> && make precommit`. This is NOT a documentation suggestion — the skill MUST issue the Task tool call. Without it, the Phase 4 stop-on-failure contract below is unenforceable.
 
 ```
 Task(
   subagent_type: 'coding:simple-bash-runner',
-  prompt: 'cd ~/Documents/workspaces/<name> && make precommit',
+  prompt: 'cd $HOME/code/<name> && make precommit',
   description: 'verify scaffold builds'
 )
 ```
@@ -171,7 +171,7 @@ Parse the Task result:
 Render `references/config-crd-template.yaml` with the captured values into:
 
 ```
-~/Documents/workspaces/<name>/k8s/<name>-config.yaml
+$HOME/code/<name>/k8s/<name>-config.yaml
 ```
 
 The Config CRD declares: `assignee`, `image`, `heartbeat`, `taskTypes`, `resources`, `env`, `secretName`, `volumeClaim` (if applicable). Fill from interview answers.
@@ -180,12 +180,12 @@ The Config CRD declares: `assignee`, `image`, `heartbeat`, `taskTypes`, `resourc
 
 **Path safety guard**: before any vault write, verify the agent name (already normalized in Phase 1) does not contain `..`, `/`, or null bytes. The Phase 1 normalizer should have caught these, but treat as defense-in-depth — if the check fails here, abort with `🔴 unexpected path-unsafe name: <name>` and do not write anything.
 
-Vault root: `~/Documents/Obsidian/Personal/` (resolve via `vault-cli config list --output json` for the configured Personal vault path; don't hardcode if it differs).
+Vault root: `$HOME/vaults/private-personal/` (resolve via `vault-cli config list --output json` for the configured Personal vault path; don't hardcode if it differs).
 
 1. **Knowledge page**: render `references/vault-page-template.md` → `50 Knowledge Base/<Name> Agent.md`
 2. **Goal**: render `references/goal-template.md` → `23 Goals/Build <Name> Agent.md`
-3. **First scenario**: render `references/scenario-template.md` → `~/Documents/workspaces/<name>/scenarios/001-<happy-path-name>.md`
-4. **NEXT-DIRECTIONS**: render `references/next-directions-template.md` → `~/Documents/workspaces/<name>/NEXT-DIRECTIONS.md` capturing v1/v2/v3 deferrals surfaced during the interview
+3. **First scenario**: render `references/scenario-template.md` → `$HOME/code/<name>/scenarios/001-<happy-path-name>.md`
+4. **NEXT-DIRECTIONS**: render `references/next-directions-template.md` → `$HOME/code/<name>/NEXT-DIRECTIONS.md` capturing v1/v2/v3 deferrals surfaced during the interview
 5. **Agent Hub update**: add row to the "Planned Agents" table in `50 Knowledge Base/Agent Hub.md` (or move existing row to "Production Agents" if the agent was already on the planned list)
 
 ## Phase 7 — Commit + push initial state
@@ -193,7 +193,7 @@ Vault root: `~/Documents/Obsidian/Personal/` (resolve via `vault-cli config list
 In the new repo:
 
 ```bash
-cd ~/Documents/workspaces/<name>
+cd $HOME/code/<name>
 git add -A
 git commit -m "scaffold via /launch-agent (template: agent-<shape>, $(date +%Y-%m-%d))"
 git push
@@ -216,9 +216,9 @@ like one that passed.
 ```bash
 # Use $HOME (not quoted ~) — tilde inside quotes is NOT shell-expanded.
 grep -rln --include='*.md' --include='*.yaml' --include='*.yml' -E '<[A-Z][^<>]*>' \
-  $HOME/Documents/workspaces/<name>/ \
-  "$HOME/Documents/Obsidian/Personal/50 Knowledge Base/<Name> Agent.md" \
-  "$HOME/Documents/Obsidian/Personal/23 Goals/Build <Name> Agent.md"
+  $HOME/code/<name>/ \
+  "$HOME/vaults/private-personal/50 Knowledge Base/<Name> Agent.md" \
+  "$HOME/vaults/private-personal/23 Goals/Build <Name> Agent.md"
 ```
 
 If ANY hit found: HALT with the file paths + offending tokens listed. DO NOT print the deploy checklist — the operator would see broken output. Recovery: fix the missing field manually (operator), then re-run Phase 8.
@@ -231,7 +231,7 @@ If ANY hit found: HALT with the file paths + offending tokens listed. DO NOT pri
    Goal: obsidian://open?vault=Personal&file=23%20Goals%2FBuild%20<Name>%20Agent
 
 Next steps (operator decisions):
-1. Review the generated Config CRD: ~/Documents/workspaces/<name>/k8s/<name>-config.yaml
+1. Review the generated Config CRD: $HOME/code/<name>/k8s/<name>-config.yaml
 2. Implement domain logic in pkg/factory/factory.go + pkg/prompts/ (template provides scaffolding only)
 3. Run `make precommit` locally to verify
 4. Build + deploy: `BRANCH=dev make buca`
@@ -308,7 +308,7 @@ When Phase 4's `make precommit` fails (lint error, test failure, security findin
 
 ```bash
 # Full rollback (run these in order — both are irreversible):
-rm -rf ~/Documents/workspaces/<name>
+rm -rf $HOME/code/<name>
 gh repo delete bborbe/<name> --yes
 # Vault artifacts were NOT written (Phase 6 is post-Phase-4); nothing to revert there.
 ```
@@ -316,7 +316,7 @@ gh repo delete bborbe/<name> --yes
 Then offer the user a choice via `AskUserQuestion`:
 
 1. **Investigate first** (recommended for repeated failures — may be a template bug)
-   - User runs `cd ~/Documents/workspaces/<name> && git diff` to see the customize changes
+   - User runs `cd $HOME/code/<name> && git diff` to see the customize changes
    - User identifies the over-matching sed pattern OR template issue
    - Manually revert in the affected file, re-run `make precommit`, continue manually from Phase 5
 2. **Rollback + retry** (recommended for typos / wrong shape pick — quickly recoverable)

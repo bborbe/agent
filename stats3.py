@@ -9,8 +9,8 @@ def fm(p):
         m=re.match(r'^([A-Za-z_][A-Za-z0-9_]*):\s*(.*)$',line)
         if m: d[m.group(1)]=m.group(2).strip().strip('"').strip("'")
     return d
-for name,d in [("personal",os.path.expanduser("~/Documents/Obsidian/OpenClaw/tasks")),
-               ("team",os.path.expanduser("~/Documents/Obsidian/OctopusAgent/tasks"))]:
+for name,d in [("personal",os.path.expanduser("~") + "/vaults/private-agent/tasks"),
+               ("team",os.path.expanduser("~") + "/vaults/seibert-agent/tasks")]:
     rows=[fm(os.path.join(d,f)) for f in os.listdir(d) if f.endswith(".md")]
     repos=set()
     for r in rows:
