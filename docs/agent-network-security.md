@@ -47,7 +47,7 @@ A separate proxy pod has a **separate IP**, which is exactly what NetworkPolicy 
 
 ### Prior art: claude-yolo
 
-`~/Documents/workspaces/claude-yolo` (`docs/network-firewall.md`) solves this locally with two layers:
+`$HOME/code/claude-yolo` (`docs/network-firewall.md`) solves this locally with two layers:
 
 | Layer | Runs as | Job | File |
 |---|---|---|---|

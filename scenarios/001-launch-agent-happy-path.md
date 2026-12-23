@@ -51,9 +51,9 @@ Validates the `/launch-agent` slash command produces a working scaffolded agent:
 
 6. **Verify Phase 4 (local clone + customize)**:
    ```bash
-   ls ~/Documents/workspaces/agent-test-launch-NNN/
-   grep -c "module github.com/bborbe/agent-test-launch-NNN" ~/Documents/workspaces/agent-test-launch-NNN/go.mod
-   grep -rln "github.com/bborbe/agent-<source-shape>" ~/Documents/workspaces/agent-test-launch-NNN/ --include='*.go'
+   ls $HOME/code/agent-test-launch-NNN/
+   grep -c "module github.com/bborbe/agent-test-launch-NNN" $HOME/code/agent-test-launch-NNN/go.mod
+   grep -rln "github.com/bborbe/agent-<source-shape>" $HOME/code/agent-test-launch-NNN/ --include='*.go'
    ```
    - Local clone exists
    - go.mod module rewritten to new name
@@ -61,23 +61,23 @@ Validates the `/launch-agent` slash command produces a working scaffolded agent:
 
 7. **Verify Phase 5 (Config CRD)**:
    ```bash
-   ls ~/Documents/workspaces/agent-test-launch-NNN/k8s/agent-test-launch-NNN-config.yaml
+   ls $HOME/code/agent-test-launch-NNN/k8s/agent-test-launch-NNN-config.yaml
    ```
    - Config YAML exists, fields populated from interview
 
 8. **Verify Phase 6 (vault artifacts)**:
    ```bash
-   ls ~/Documents/Obsidian/Personal/50\ Knowledge\ Base/Test\ Launch*\ Agent.md
-   ls ~/Documents/Obsidian/Personal/23\ Goals/Build\ Test\ Launch*\ Agent.md
-   ls ~/Documents/workspaces/agent-test-launch-NNN/scenarios/001-*.md
-   ls ~/Documents/workspaces/agent-test-launch-NNN/NEXT-DIRECTIONS.md
+   ls $HOME/vaults/private-personal/50\ Knowledge\ Base/Test\ Launch*\ Agent.md
+   ls $HOME/vaults/private-personal/23\ Goals/Build\ Test\ Launch*\ Agent.md
+   ls $HOME/code/agent-test-launch-NNN/scenarios/001-*.md
+   ls $HOME/code/agent-test-launch-NNN/NEXT-DIRECTIONS.md
    ```
    - All 4 artifacts exist
    - Vault knowledge page + goal page conform to their respective writing guides (no placeholder `<ANGLE_BRACKETS>` left)
 
 9. **Verify Phase 7 (initial commit + push)**:
    ```bash
-   cd ~/Documents/workspaces/agent-test-launch-NNN
+   cd $HOME/code/agent-test-launch-NNN
    git log --oneline -2
    git status --short
    ```
@@ -90,7 +90,7 @@ Validates the `/launch-agent` slash command produces a working scaffolded agent:
 
 11. **Verify `make precommit` passes on the scaffold**:
     ```bash
-    cd ~/Documents/workspaces/agent-test-launch-NNN
+    cd $HOME/code/agent-test-launch-NNN
     make precommit
     ```
     Should PASS — confirms the customize phase didn't break the template's build.
@@ -132,7 +132,7 @@ The happy-path above proves the success flow. The following two scenarios valida
 
 **Pass criteria**:
 - [ ] Skill halts at Phase 3 with a clear error message naming the collision
-- [ ] No local clone created (`ls ~/Documents/workspaces/agent-claude` should still show the real one, not a partial scaffold)
+- [ ] No local clone created (`ls $HOME/code/agent-claude` should still show the real one, not a partial scaffold)
 - [ ] No vault artifacts written (Phase 6 is after Phase 3)
 - [ ] User can re-invoke with a different name without manual cleanup
 
@@ -179,7 +179,7 @@ After scenario passes:
 gh repo delete bborbe/agent-test-launch-NNN --yes
 
 # Remove local clone
-rm -rf ~/Documents/workspaces/agent-test-launch-NNN
+rm -rf $HOME/code/agent-test-launch-NNN
 
 # Remove vault artifacts (or leave as regression baseline)
 notesmd-cli rm --vault Personal "50 Knowledge Base/Test Launch NNN Agent.md"

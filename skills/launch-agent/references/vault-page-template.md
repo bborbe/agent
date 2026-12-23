@@ -67,7 +67,7 @@ Tags: [[AI Agent]] [[Agent Page Writing Guide]] [[Autonomous Agent Workflow]]
 ## Code
 
 - **Repo**: [bborbe/<NAME>](https://github.com/bborbe/<NAME>)
-- **Source path**: `~/Documents/workspaces/<NAME>/`
+- **Source path**: `$HOME/code/<NAME>/`
 - **Template**: scaffolded from `bborbe/agent-<SHAPE>` via `/launch-agent` on <YYYY-MM-DD>
 - **Deploy**: `BRANCH=<dev|prod> make buca` from a clean deployment worktree
 
@@ -84,7 +84,7 @@ Tags: [[AI Agent]] [[Agent Page Writing Guide]] [[Autonomous Agent Workflow]]
 
 ## NEXT-DIRECTIONS
 
-See `~/Documents/workspaces/<NAME>/NEXT-DIRECTIONS.md` for v1/v2/v3 deferred upgrades captured during the interview.
+See `$HOME/code/<NAME>/NEXT-DIRECTIONS.md` for v1/v2/v3 deferred upgrades captured during the interview.
 
 ## Related
 

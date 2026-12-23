@@ -4,10 +4,10 @@
 
 ```bash
 # Deploy to dev
-cd ~/Documents/workspaces/agent/task/controller && BRANCH=dev make buca
+cd $HOME/code/agent/task/controller && BRANCH=dev make buca
 
 # Deploy to prod
-cd ~/Documents/workspaces/agent/task/controller && BRANCH=prod make buca
+cd $HOME/code/agent/task/controller && BRANCH=prod make buca
 ```
 
 `make buca` = build → upload → clean → apply.
@@ -44,7 +44,7 @@ kubectlquant -n prod logs agent-task-controller-0
 When the project matures past MVP, adopt the trading-style worktree setup:
 
 ```bash
-cd ~/Documents/workspaces/agent
+cd $HOME/code/agent
 git worktree add ../agent-dev dev
 git worktree add ../agent-prod prod
 ```

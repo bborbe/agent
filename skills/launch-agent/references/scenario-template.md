@@ -54,7 +54,7 @@ Placeholders: `<ANGLE_BRACKETED>` — replace during scaffolding.
 
 5. **Verify task file updated**:
    ```bash
-   cat ~/Documents/Obsidian/Personal/<TASK_PATH>
+   cat $HOME/vaults/private-personal/<TASK_PATH>
    ```
    Expected (from interview Part 5.2 — Outputs):
    - Frontmatter: `phase: done`, `status: completed`
