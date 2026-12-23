@@ -10,7 +10,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
 
-- name the new code and vault folders in docs, skills and stats3.py
+- docs: name the new code and vault folders in docs, skills and stats3.py
 
 ## v0.154.0
 
