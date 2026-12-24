@@ -51,7 +51,7 @@ The watcher polls GitHub for open pull requests in its scope. When a pull reques
 | `title` | `feat: add a wrapper-backed ClaudeRunner` |
 | `task_identifier` | a UUID derived from the pull request and head commit |
 
-The title becomes the vault filename: `PR Review github - bborbe-agent - 209 - 6f563e2a - feat-add-a-wrapper-backed-claude-runner`. Drafts, bot authors and untrusted authors are filtered out or parked at `human_review` instead of being reviewed — the watcher's README owns those rules.
+The title becomes the vault filename: `PR Review github - bborbe-agent - 209 - 6f563e2a - feat-add-a-wrapper-backed-clauderunner`. Drafts, bot authors and untrusted authors are filtered out or parked at `human_review` instead of being reviewed — the watcher's README owns those rules.
 
 ### 2. The task is created in the vault — `bborbe/agent-task-controller`
 
