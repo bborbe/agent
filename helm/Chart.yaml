@@ -3,6 +3,10 @@ name: agent
 description: bborbe agent framework — event-driven, Kafka-based, K8s-native task platform (controller, executor, and example agents)
 type: application
 # Chart version — bumped on chart changes, independent of appVersion.
+# 0.23.30 adds `a2aWorkerController.workerHealthCheckPath`: when set (gateway mode) the
+# controller gets WORKER_HEALTH_CHECK_PATH and an RBAC grant on networking.gke.io
+# healthcheckpolicies, so each worker Service gets a GKE HealthCheckPolicy pointing the
+# gateway's backend health check at that path (the default GET / answers 404 -> 503).
 # 0.23.29 adds `a2aWorkerController.workerGatewayName` / `workerGatewayNamespace`: when
 # set the controller gets WORKER_GATEWAY_NAME/WORKER_GATEWAY_NAMESPACE and an RBAC grant
 # on gateway.networking.k8s.io httproutes, so per-worker exposure is an HTTPRoute on that
@@ -38,7 +42,7 @@ type: application
 # set from values and an operator edit to the live Deployment was dropped by
 # the next apply. 0.23.21 rendered `spec.tokenCeiling`; 0.23.20 added
 # `executor.env` / `executors[].env`.
-version: 0.23.29
+version: 0.23.30
 # Default image tag for the framework components when values don't override.
 appVersion: "0.3.1"
 home: https://github.com/bborbe/agent

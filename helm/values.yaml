@@ -787,6 +787,10 @@ a2aWorkerController:
   # workerGatewayNamespace is the gateway's namespace (empty = the worker namespace).
   workerGatewayName: ""
   workerGatewayNamespace: ""
+  # Gateway mode only: request path of the GKE HealthCheckPolicy created per worker Service
+  # (e.g. /healthz). The gateway's default check is GET /, which the worker answers 404, so
+  # without it the worker host answers 503 no healthy upstream. Empty = no policy.
+  workerHealthCheckPath: ""
   # Existing Secret holding a2a-auth-token / teamvault-user / teamvault-pass / sentry-dsn.
   # Empty = the chart renders one from the values below, which the caller supplies at apply
   # time (resolved from TeamVault), never from a committed file.

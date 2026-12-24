@@ -74,6 +74,12 @@ spec:
             - name: WORKER_GATEWAY_NAMESPACE
               value: {{ . | quote }}
             {{- end }}
+            {{- with $a.workerHealthCheckPath }}
+            # Per-worker GKE HealthCheckPolicy request path: the gateway's default check is
+            # GET /, which the worker answers 404 (UNHEALTHY -> 503 no healthy upstream).
+            - name: WORKER_HEALTH_CHECK_PATH
+              value: {{ . | quote }}
+            {{- end }}
             {{- end }}
             - name: WORKER_TEMPLATE
               value: {{ $a.workerTemplate | quote }}
