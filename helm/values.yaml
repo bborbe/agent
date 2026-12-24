@@ -780,6 +780,13 @@ a2aWorkerController:
     # UNHEALTHY and the host returns 503 "no healthy upstream". Empty = no policy
     # (set it empty on a cluster without the GKE HealthCheckPolicy CRD).
     healthCheckPath: /healthz
+  # Worker exposure through a Gateway API gateway: when workerGatewayName is set the
+  # controller creates one HTTPRoute per worker (attached to that gateway) instead of a
+  # per-worker Ingress. The controller's Ingress class is hardcoded `traefik`, so a
+  # cluster whose edge is a Gateway and which runs no traefik (octopus-dev) needs this.
+  # workerGatewayNamespace is the gateway's namespace (empty = the worker namespace).
+  workerGatewayName: ""
+  workerGatewayNamespace: ""
   # Existing Secret holding a2a-auth-token / teamvault-user / teamvault-pass / sentry-dsn.
   # Empty = the chart renders one from the values below, which the caller supplies at apply
   # time (resolved from TeamVault), never from a committed file.

@@ -64,6 +64,17 @@ spec:
             # (nginx-externalssl on octopus) has no secret to name.
             - name: TLS_SECRET_NAME
               value: {{ $a.tlsSecretName | quote }}
+            {{- with $a.workerGatewayName }}
+            # Gateway API mode: each worker's exposure is an HTTPRoute on this gateway
+            # instead of a per-worker Ingress (the controller's Ingress class is hardcoded
+            # traefik, which a Gateway-edge cluster does not run).
+            - name: WORKER_GATEWAY_NAME
+              value: {{ . | quote }}
+            {{- with $a.workerGatewayNamespace }}
+            - name: WORKER_GATEWAY_NAMESPACE
+              value: {{ . | quote }}
+            {{- end }}
+            {{- end }}
             - name: WORKER_TEMPLATE
               value: {{ $a.workerTemplate | quote }}
             # Required by the binary even on this backend, which takes the image from the

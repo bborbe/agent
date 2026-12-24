@@ -1987,6 +1987,48 @@ else
 	echo "OK: a2a-healthcheck-empty opts out with healthCheckPath empty"
 fi
 
+awk '/^  httpRoute:$/{print "  workerGatewayName: gateway-gke-private"; print "  workerGatewayNamespace: gateway-gke"} {print}' \
+	"$tmpdir/a2a-httproute.yaml" >"$tmpdir/a2a-workergateway.yaml"
+if ! "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-workergateway.yaml" \
+	--show-only templates/a2a-worker-controller-deployment.yaml >"$tmpdir/a2a-workergateway.out" 2>&1; then
+	echo "FAIL: a2a-workergateway: render failed"
+	cat "$tmpdir/a2a-workergateway.out"
+	fail=1
+else
+	missing=""
+	grep -q 'name: WORKER_GATEWAY_NAME' "$tmpdir/a2a-workergateway.out" || missing="$missing name"
+	grep -q 'value: "gateway-gke-private"' "$tmpdir/a2a-workergateway.out" || missing="$missing value"
+	grep -q 'name: WORKER_GATEWAY_NAMESPACE' "$tmpdir/a2a-workergateway.out" || missing="$missing namespace"
+	if [ -n "$missing" ]; then
+		echo "FAIL: a2a-workergateway: deployment missing$missing"
+		fail=1
+	else
+		echo "OK: a2a-workergateway passes WORKER_GATEWAY_NAME/NAMESPACE to the controller"
+	fi
+fi
+
+if ! "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-workergateway.yaml" \
+	--show-only templates/a2a-worker-controller-rbac.yaml >"$tmpdir/a2a-workergateway-rbac.out" 2>&1; then
+	echo "FAIL: a2a-workergateway-rbac: render failed"
+	fail=1
+elif ! grep -q 'gateway.networking.k8s.io' "$tmpdir/a2a-workergateway-rbac.out"; then
+	echo "FAIL: a2a-workergateway-rbac: no gateway.networking.k8s.io rule"
+	fail=1
+else
+	echo "OK: a2a-workergateway-rbac grants httproutes create"
+fi
+
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute.yaml" 2>/dev/null | grep -q 'WORKER_GATEWAY_NAME'; then
+	echo "FAIL: a2a-workergateway-off: WORKER_GATEWAY_NAME rendered without workerGatewayName"
+	fail=1
+elif "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute.yaml" \
+	--show-only templates/a2a-worker-controller-rbac.yaml 2>/dev/null | grep -q 'gateway.networking.k8s.io'; then
+	echo "FAIL: a2a-workergateway-off: httproutes RBAC rendered without workerGatewayName"
+	fail=1
+else
+	echo "OK: a2a-workergateway-off renders no worker gateway env or RBAC"
+fi
+
 if [ "$fail" -ne 0 ]; then
 	exit 1
 fi
