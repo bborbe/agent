@@ -10,7 +10,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
 
-- chart 0.23.26: render `executor.terminationGracePeriodSeconds` / `executors[].terminationGracePeriodSeconds` on the executor Deployment pod spec when set (unset renders nothing)
+- feat: chart 0.23.26 renders `executor.terminationGracePeriodSeconds` / `executors[].terminationGracePeriodSeconds` on the executor Deployment pod spec when set (unset renders nothing)
 
 ## v0.154.1
 
