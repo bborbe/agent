@@ -8,6 +8,10 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
+## Unreleased
+
+- feat(helm): chart 0.23.27 adds `a2aWorkerController.httpRoute` (Gateway API HTTPRoute). When `httpRoute.enabled` is true the chart renders an `HTTPRoute` for `httpRoute.hostnames` (default `[ingressHost]`) attached to `httpRoute.parentGateway` and skips the `Ingress` for the same host, so a cluster whose edge is a Gateway (octopus-dev's `gateway-gke-private`) can route the controller; render cases in `hack/test-helm-render.sh` cover the route, the skipped Ingress, the default-off case and a missing parentGateway name.
+
 ## v0.155.0
 
 - feat: chart 0.23.26 renders `executor.terminationGracePeriodSeconds` / `executors[].terminationGracePeriodSeconds` on the executor Deployment pod spec when set (unset renders nothing)

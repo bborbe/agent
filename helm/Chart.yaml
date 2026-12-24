@@ -3,6 +3,10 @@ name: agent
 description: bborbe agent framework — event-driven, Kafka-based, K8s-native task platform (controller, executor, and example agents)
 type: application
 # Chart version — bumped on chart changes, independent of appVersion.
+# 0.23.27 adds `a2aWorkerController.httpRoute` (Gateway API HTTPRoute): when enabled
+# it renders an HTTPRoute attached to `httpRoute.parentGateway` and skips the
+# Ingress for the same host, so a cluster whose edge is a Gateway (e.g. octopus-dev's
+# `gateway-gke-private`) can route the controller.
 # 0.23.26 renders `executor.terminationGracePeriodSeconds` and
 # `executors[].terminationGracePeriodSeconds` on the executor Deployment pod spec
 # when set (unset renders nothing, so existing installs are unchanged).
@@ -24,7 +28,7 @@ type: application
 # set from values and an operator edit to the live Deployment was dropped by
 # the next apply. 0.23.21 rendered `spec.tokenCeiling`; 0.23.20 added
 # `executor.env` / `executors[].env`.
-version: 0.23.26
+version: 0.23.27
 # Default image tag for the framework components when values don't override.
 appVersion: "0.3.1"
 home: https://github.com/bborbe/agent

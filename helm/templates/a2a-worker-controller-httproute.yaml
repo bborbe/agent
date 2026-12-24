@@ -1,0 +1,43 @@
+{{- if and .Values.a2aWorkerController.enabled .Values.a2aWorkerController.httpRoute.enabled }}
+{{- $a := .Values.a2aWorkerController }}
+{{- $name := printf "a2a-worker-controller-%s" $a.name | trunc 63 | trimSuffix "-" }}
+{{- $route := $a.httpRoute }}
+{{- $parent := $route.parentGateway | default dict }}
+{{- $hostnames := $route.hostnames }}
+{{- if not $hostnames }}
+{{- $hostnames = list $a.ingressHost }}
+{{- end }}
+{{- if not (index $hostnames 0) }}
+{{- fail "a2aWorkerController.httpRoute: set httpRoute.hostnames or ingressHost" }}
+{{- end }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ $name }}
+  namespace: {{ include "agent.namespace" . }}
+  labels:
+    {{- include "agent.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {{ required "a2aWorkerController.httpRoute.parentGateway.name is required when httpRoute.enabled" $parent.name | quote }}
+      {{- with $parent.namespace }}
+      namespace: {{ . | quote }}
+      {{- end }}
+  hostnames:
+    {{- range $hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: {{ $name }}
+          port: 9090
+{{- end }}
