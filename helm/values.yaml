@@ -289,6 +289,11 @@ executor:
   # strings; quote anything YAML would otherwise read as a boolean or number.
   # Example: env: {SKIP_CRC_CORRUPTION: "true"}
   env: {}
+  # Pod-level terminationGracePeriodSeconds for the executor Deployment. Rendered
+  # only when set; unset keeps the Kubernetes default (30 s). The task-file lock
+  # path needs >= 250 s so an in-flight lock take can finish and release on
+  # SIGTERM. Per-entry executors[].terminationGracePeriodSeconds overrides this.
+  # terminationGracePeriodSeconds: 250
   # Pod-level securityContext. Empty by default — runAsNonRoot/runAsUser/fsGroup
   # depend on what the image supports, so clusters opt in (e.g. runAsNonRoot: true,
   # runAsUser: 65534, fsGroup: 65534).

@@ -45,6 +45,9 @@ spec:
       affinity:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- with .Values.executor.terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: {{ . }}
+      {{- end }}
       containers:
         - name: service
           image: {{ include "agent.executor.image" . | quote }}
@@ -275,6 +278,9 @@ spec:
       {{- with $.Values.affinity }}
       affinity:
         {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with ($e.terminationGracePeriodSeconds | default $.Values.executor.terminationGracePeriodSeconds) }}
+      terminationGracePeriodSeconds: {{ . }}
       {{- end }}
       containers:
         - name: service
