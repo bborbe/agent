@@ -10,6 +10,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
 
+- feat(helm): chart 0.23.28 renders a GKE `HealthCheckPolicy` for the a2a-worker-controller Service when `a2aWorkerController.httpRoute.enabled` and `httpRoute.healthCheckPath` are set (default `/healthz`, empty = none). The gateway's default backend health check is GET `/`, which the controller answers 404, so the backend reads UNHEALTHY and the host returns 503 `no healthy upstream`; render cases in `hack/test-helm-render.sh` cover the policy, the default-off case and the empty-path opt-out.
 - docs: add `docs/task-to-agent-and-back.md`, an end-to-end walkthrough of one code review from the vault task through the controller, Kafka, the executor and a Kubernetes Job back to the task, linked from the README
 
 ## v0.156.0

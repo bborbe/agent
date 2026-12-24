@@ -774,6 +774,12 @@ a2aWorkerController:
       name: ""
       namespace: ""
     hostnames: []
+    # GKE HealthCheckPolicy (networking.gke.io/v1) request path for the gateway's
+    # backend health check. The gateway's default check is GET /, which the controller
+    # answers 404 (its liveness/readiness path is /healthz), so the backend reads
+    # UNHEALTHY and the host returns 503 "no healthy upstream". Empty = no policy
+    # (set it empty on a cluster without the GKE HealthCheckPolicy CRD).
+    healthCheckPath: /healthz
   # Existing Secret holding a2a-auth-token / teamvault-user / teamvault-pass / sentry-dsn.
   # Empty = the chart renders one from the values below, which the caller supplies at apply
   # time (resolved from TeamVault), never from a committed file.
