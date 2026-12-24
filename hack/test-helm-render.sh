@@ -2029,6 +2029,47 @@ else
 	echo "OK: a2a-workergateway-off renders no worker gateway env or RBAC"
 fi
 
+awk '/^  workerGatewayName:/{print; print "  workerHealthCheckPath: /healthz"; next} {print}' \
+	"$tmpdir/a2a-workergateway.yaml" >"$tmpdir/a2a-workerhc.yaml"
+if ! "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-workerhc.yaml" \
+	--show-only templates/a2a-worker-controller-deployment.yaml >"$tmpdir/a2a-workerhc.out" 2>&1; then
+	echo "FAIL: a2a-workerhc: render failed"
+	cat "$tmpdir/a2a-workerhc.out"
+	fail=1
+else
+	missing=""
+	grep -q 'name: WORKER_HEALTH_CHECK_PATH' "$tmpdir/a2a-workerhc.out" || missing="$missing name"
+	grep -q 'value: "/healthz"' "$tmpdir/a2a-workerhc.out" || missing="$missing value"
+	if [ -n "$missing" ]; then
+		echo "FAIL: a2a-workerhc: deployment missing$missing"
+		fail=1
+	else
+		echo "OK: a2a-workerhc passes WORKER_HEALTH_CHECK_PATH to the controller"
+	fi
+fi
+
+if ! "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-workerhc.yaml" \
+	--show-only templates/a2a-worker-controller-rbac.yaml >"$tmpdir/a2a-workerhc-rbac.out" 2>&1; then
+	echo "FAIL: a2a-workerhc-rbac: render failed"
+	fail=1
+elif ! grep -q 'healthcheckpolicies' "$tmpdir/a2a-workerhc-rbac.out"; then
+	echo "FAIL: a2a-workerhc-rbac: no healthcheckpolicies rule"
+	fail=1
+else
+	echo "OK: a2a-workerhc-rbac grants healthcheckpolicies create"
+fi
+
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-workergateway.yaml" 2>/dev/null | grep -q 'WORKER_HEALTH_CHECK_PATH'; then
+	echo "FAIL: a2a-workerhc-off: WORKER_HEALTH_CHECK_PATH rendered without workerHealthCheckPath"
+	fail=1
+elif "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-workergateway.yaml" \
+	--show-only templates/a2a-worker-controller-rbac.yaml 2>/dev/null | grep -q 'healthcheckpolicies'; then
+	echo "FAIL: a2a-workerhc-off: healthcheckpolicies RBAC rendered without workerHealthCheckPath"
+	fail=1
+else
+	echo "OK: a2a-workerhc-off renders no worker health check env or RBAC"
+fi
+
 if [ "$fail" -ne 0 ]; then
 	exit 1
 fi

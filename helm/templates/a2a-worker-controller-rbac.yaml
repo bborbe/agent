@@ -50,6 +50,11 @@ rules:
     resources: [httproutes]
     verbs: [create]
   {{- end }}
+  {{- with $a.workerHealthCheckPath }}
+  - apiGroups: [networking.gke.io]
+    resources: [healthcheckpolicies]
+    verbs: [create]
+  {{- end }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
