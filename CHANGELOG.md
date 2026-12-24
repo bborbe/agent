@@ -8,6 +8,10 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
+## Unreleased
+
+- feat(helm): chart 0.23.29 adds `a2aWorkerController.workerGatewayName` / `workerGatewayNamespace` — when set, the controller Deployment gets `WORKER_GATEWAY_NAME` / `WORKER_GATEWAY_NAMESPACE` and its Role a `gateway.networking.k8s.io` `httproutes` create grant, so per-worker exposure is an HTTPRoute on that gateway instead of a per-worker Ingress (the controller's Ingress class is hardcoded `traefik`, which a Gateway-edge cluster does not run); render cases in `hack/test-helm-render.sh` cover the env + RBAC rule and their absence by default.
+
 ## v0.157.0
 
 - feat(helm): chart 0.23.28 renders a GKE `HealthCheckPolicy` for the a2a-worker-controller Service when `a2aWorkerController.httpRoute.enabled` and `httpRoute.healthCheckPath` are set (default `/healthz`, empty = none). The gateway's default backend health check is GET `/`, which the controller answers 404, so the backend reads UNHEALTHY and the host returns 503 `no healthy upstream`; render cases in `hack/test-helm-render.sh` cover the policy, the default-off case and the empty-path opt-out.
