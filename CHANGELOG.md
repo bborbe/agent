@@ -8,7 +8,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
-## Unreleased
+## v0.158.0
 
 - feat(helm): chart 0.23.29 adds `a2aWorkerController.workerGatewayName` / `workerGatewayNamespace` — when set, the controller Deployment gets `WORKER_GATEWAY_NAME` / `WORKER_GATEWAY_NAMESPACE` and its Role a `gateway.networking.k8s.io` `httproutes` create grant, so per-worker exposure is an HTTPRoute on that gateway instead of a per-worker Ingress (the controller's Ingress class is hardcoded `traefik`, which a Gateway-edge cluster does not run); render cases in `hack/test-helm-render.sh` cover the env + RBAC rule and their absence by default.
 
