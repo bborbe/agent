@@ -1,0 +1,23 @@
+{{- if and .Values.a2aWorkerController.enabled .Values.a2aWorkerController.httpRoute.enabled .Values.a2aWorkerController.httpRoute.healthCheckPath }}
+{{- $a := .Values.a2aWorkerController }}
+{{- $name := printf "a2a-worker-controller-%s" $a.name | trunc 63 | trimSuffix "-" }}
+---
+apiVersion: networking.gke.io/v1
+kind: HealthCheckPolicy
+metadata:
+  name: {{ $name }}
+  namespace: {{ include "agent.namespace" . }}
+  labels:
+    {{- include "agent.labels" . | nindent 4 }}
+spec:
+  default:
+    config:
+      type: HTTP
+      httpHealthCheck:
+        port: 9090
+        requestPath: {{ $a.httpRoute.healthCheckPath | quote }}
+  targetRef:
+    group: ""
+    kind: Service
+    name: {{ $name }}
+{{- end }}
