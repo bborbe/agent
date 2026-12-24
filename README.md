@@ -100,6 +100,7 @@ Older import path `github.com/bborbe/agent/lib/...` continues to resolve via his
 
 ## Architecture references
 
+- [docs/task-to-agent-and-back.md](docs/task-to-agent-and-back.md) — one code review end to end: vault task → controller → Kafka → executor → Kubernetes Job → result back in the task
 - `docs/kafka-schema-design.md` — Kafka topic + command schema design
 - `docs/task-flow-and-failure-semantics.md` — task lifecycle + failure modes
 - `docs/agent-job-interface.md` — what every agent main.go must implement
