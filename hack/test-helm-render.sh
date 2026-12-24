@@ -1788,6 +1788,76 @@ else
 	echo "OK: exec-env-invariant rejects an override of a chart invariant"
 fi
 
+# --- executor terminationGracePeriodSeconds: unset, explicit 0, inherited, per-entry 0 ---
+# `0` is a valid Kubernetes value and must render, not be dropped by truthiness;
+# a per-entry `0` must override a non-zero global instead of inheriting it.
+cat >"$tmpdir/grace-unset.yaml" <<'EOF'
+namespace: test
+executor:
+  kafkaBrokers: kafka:9092
+  sentry:
+    dsn: dummy
+EOF
+cat >"$tmpdir/grace-zero-global.yaml" <<'EOF'
+namespace: test
+executor:
+  kafkaBrokers: kafka:9092
+  sentry:
+    dsn: dummy
+  terminationGracePeriodSeconds: 0
+EOF
+cat >"$tmpdir/grace-list.yaml" <<'EOF'
+namespace: test
+executor:
+  kafkaBrokers: kafka:9092
+  sentry:
+    dsn: dummy
+  terminationGracePeriodSeconds: 250
+executors:
+  - name: inherited
+    enabled: true
+    vaultName: openclaw
+    kafkaBrokers: kafka:9092
+  - name: zeroed
+    enabled: true
+    vaultName: personal
+    kafkaBrokers: kafka:9092
+    terminationGracePeriodSeconds: 0
+EOF
+
+"$helm_bin" template x "$CHART_DIR" -f "$tmpdir/grace-unset.yaml" \
+	--show-only templates/executor-deployment.yaml >"$tmpdir/grace-unset.out"
+if grep -q 'terminationGracePeriodSeconds' "$tmpdir/grace-unset.out"; then
+	echo "FAIL: grace-unset: terminationGracePeriodSeconds rendered when unset"
+	fail=1
+else
+	echo "OK: grace-unset renders nothing"
+fi
+
+"$helm_bin" template x "$CHART_DIR" -f "$tmpdir/grace-zero-global.yaml" \
+	--show-only templates/executor-deployment.yaml >"$tmpdir/grace-zero-global.out"
+if grep -q 'terminationGracePeriodSeconds: 0' "$tmpdir/grace-zero-global.out"; then
+	echo "OK: grace-zero-global renders explicit 0"
+else
+	echo "FAIL: grace-zero-global: explicit 0 was dropped"
+	fail=1
+fi
+
+"$helm_bin" template x "$CHART_DIR" -f "$tmpdir/grace-list.yaml" \
+	--show-only templates/executor-deployment.yaml >"$tmpdir/grace-list.out"
+if ! awk 'BEGIN{RS="---"} index($0,"name: agent-task-executor-inherited\n") && index($0,"terminationGracePeriodSeconds: 250\n"){found=1} END{exit(found?0:1)}' "$tmpdir/grace-list.out"; then
+	echo "FAIL: grace-list: inherited executor did not render the global 250"
+	fail=1
+elif ! awk 'BEGIN{RS="---"} index($0,"name: agent-task-executor-zeroed\n") && index($0,"terminationGracePeriodSeconds: 0\n"){found=1} END{exit(found?0:1)}' "$tmpdir/grace-list.out"; then
+	echo "FAIL: grace-list: per-entry 0 did not override the global 250"
+	fail=1
+elif [ "$(grep -c 'terminationGracePeriodSeconds:' "$tmpdir/grace-list.out" || true)" -ne 2 ]; then
+	echo "FAIL: grace-list: expected exactly 2 terminationGracePeriodSeconds lines"
+	fail=1
+else
+	echo "OK: grace-list renders inherited 250 and per-entry 0"
+fi
+
 if [ "$fail" -ne 0 ]; then
 	exit 1
 fi
