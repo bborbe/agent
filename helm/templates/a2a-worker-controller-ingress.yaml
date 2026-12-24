@@ -1,4 +1,5 @@
-{{- if and .Values.a2aWorkerController.enabled .Values.a2aWorkerController.ingressHost }}
+{{- /* Skipped when httpRoute.enabled: the HTTPRoute is the route for the same host. */ -}}
+{{- if and .Values.a2aWorkerController.enabled .Values.a2aWorkerController.ingressHost (not .Values.a2aWorkerController.httpRoute.enabled) }}
 {{- $a := .Values.a2aWorkerController }}
 {{- $name := printf "a2a-worker-controller-%s" $a.name | trunc 63 | trimSuffix "-" }}
 ---

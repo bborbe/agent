@@ -758,6 +758,22 @@ a2aWorkerController:
   ingressHost: ""
   ingressClassName: traefik
   tlsSecretName: ""
+  # Gateway API HTTPRoute — the route for a cluster whose edge is a Gateway
+  # (e.g. octopus-dev's `gateway-gke-private`) instead of an Ingress controller.
+  # enabled: true replaces the Ingress for the same host (the Ingress template is skipped).
+  # parentGateway.name is required when enabled; hostnames defaults to [ingressHost].
+  # The parent Gateway's listener must allow routes from this namespace: set
+  # `allowedRoutes.namespaces.from: All` (or a selector matching it) on that listener.
+  # No ReferenceGrant is needed for the parentRef — Gateway API governs cross-namespace
+  # Route attachment through the Gateway's allowedRoutes, not through a ReferenceGrant
+  # (measured on octopus-dev: erpnext/dashboard-gateway attaches to
+  # gateway-gke/gateway-gke-private with Accepted=True and no ReferenceGrant in gateway-gke).
+  httpRoute:
+    enabled: false
+    parentGateway:
+      name: ""
+      namespace: ""
+    hostnames: []
   # Existing Secret holding a2a-auth-token / teamvault-user / teamvault-pass / sentry-dsn.
   # Empty = the chart renders one from the values below, which the caller supplies at apply
   # time (resolved from TeamVault), never from a committed file.

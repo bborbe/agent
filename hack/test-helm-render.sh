@@ -1858,6 +1858,99 @@ else
 	echo "OK: grace-list renders inherited 250 and per-entry 0"
 fi
 
+# --- a2a-worker-controller HTTPRoute: Gateway API route instead of an Ingress ---
+# Enabled renders the HTTPRoute for the host and skips the Ingress for the same host;
+# the default renders the Ingress and no route; httpRoute.hostnames overrides
+# ingressHost; an enabled route without a parentGateway name fails the render.
+cat >"$tmpdir/a2a-httproute.yaml" <<'EOF'
+namespace: test
+executor:
+  kafkaBrokers: kafka:9092
+  sentry:
+    dsn: dummy
+a2aWorkerController:
+  enabled: true
+  name: octopus
+  image:
+    tag: v0.20.0
+  workerImage: bborbe/agent-claude:v0.26.7
+  publicUrl: https://a2a-worker-controller.example.test/a2a
+  ingressHost: a2a-worker-controller.example.test
+  authToken: dummy
+  teamvaultUser: dummy
+  teamvaultPass: dummy
+  httpRoute:
+    enabled: true
+    parentGateway:
+      name: gateway-gke-private
+      namespace: gateway-gke
+EOF
+
+if ! "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute.yaml" \
+	--show-only templates/a2a-worker-controller-httproute.yaml >"$tmpdir/a2a-httproute.out" 2>&1; then
+	echo "FAIL: a2a-httproute: render failed"
+	cat "$tmpdir/a2a-httproute.out"
+	fail=1
+else
+	missing=""
+	grep -q '^kind: HTTPRoute$' "$tmpdir/a2a-httproute.out" || missing="$missing kind"
+	grep -q 'name: "gateway-gke-private"' "$tmpdir/a2a-httproute.out" || missing="$missing gateway"
+	grep -q 'namespace: "gateway-gke"' "$tmpdir/a2a-httproute.out" || missing="$missing gateway-namespace"
+	grep -q -- '- "a2a-worker-controller.example.test"' "$tmpdir/a2a-httproute.out" || missing="$missing hostname"
+	grep -q 'name: a2a-worker-controller-octopus' "$tmpdir/a2a-httproute.out" || missing="$missing backend"
+	grep -q 'port: 9090' "$tmpdir/a2a-httproute.out" || missing="$missing port"
+	if [ -n "$missing" ]; then
+		echo "FAIL: a2a-httproute: missing$missing"
+		cat "$tmpdir/a2a-httproute.out"
+		fail=1
+	else
+		echo "OK: a2a-httproute renders the HTTPRoute for the host"
+	fi
+fi
+
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute.yaml" 2>/dev/null | grep -q '^kind: Ingress$'; then
+	echo "FAIL: a2a-httproute: the Ingress rendered alongside the HTTPRoute"
+	fail=1
+else
+	echo "OK: a2a-httproute skips the Ingress for the same host"
+fi
+
+sed 's|^    enabled: true$|    enabled: false|' "$tmpdir/a2a-httproute.yaml" >"$tmpdir/a2a-httproute-off.yaml"
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute-off.yaml" 2>/dev/null | grep -q '^kind: HTTPRoute$'; then
+	echo "FAIL: a2a-httproute-off: the HTTPRoute rendered while httpRoute.enabled is false"
+	fail=1
+elif ! "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute-off.yaml" 2>/dev/null | grep -q '^kind: Ingress$'; then
+	echo "FAIL: a2a-httproute-off: the Ingress did not render when httpRoute.enabled is false"
+	fail=1
+else
+	echo "OK: a2a-httproute-off renders the Ingress and no HTTPRoute"
+fi
+
+awk '/^  httpRoute:$/{print; print "    hostnames: [\"override.example.test\"]"; next} {print}' \
+	"$tmpdir/a2a-httproute.yaml" >"$tmpdir/a2a-httproute-hosts.yaml"
+if ! "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute-hosts.yaml" \
+	--show-only templates/a2a-worker-controller-httproute.yaml >"$tmpdir/a2a-httproute-hosts.out" 2>&1; then
+	echo "FAIL: a2a-httproute-hosts: render failed"
+	fail=1
+elif ! grep -q -- '- "override.example.test"' "$tmpdir/a2a-httproute-hosts.out"; then
+	echo "FAIL: a2a-httproute-hosts: httpRoute.hostnames did not override ingressHost"
+	fail=1
+elif grep -q 'a2a-worker-controller.example.test' "$tmpdir/a2a-httproute-hosts.out"; then
+	echo "FAIL: a2a-httproute-hosts: ingressHost rendered alongside httpRoute.hostnames"
+	fail=1
+else
+	echo "OK: a2a-httproute-hosts uses httpRoute.hostnames over ingressHost"
+fi
+
+grep -v 'name: gateway-gke-private' "$tmpdir/a2a-httproute.yaml" >"$tmpdir/a2a-httproute-noparent.yaml"
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute-noparent.yaml" \
+	--show-only templates/a2a-worker-controller-httproute.yaml >/dev/null 2>&1; then
+	echo "FAIL: a2a-httproute-noparent: rendered without parentGateway.name"
+	fail=1
+else
+	echo "OK: a2a-httproute-noparent rejects a missing parentGateway.name"
+fi
+
 if [ "$fail" -ne 0 ]; then
 	exit 1
 fi
