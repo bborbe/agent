@@ -205,6 +205,7 @@ declare no domains keep the legacy single sandbox and its policy name
 | `executor.kafkaUser.userName` | `""` | KafkaUser CR name. Empty = `<namespace>-agent-task-executor`. |
 | `executor.kafkaUser.clientSecret` | `""` | Secret (app ns) with `user.crt`/`user.key`. Empty = same as the KafkaUser name. |
 | `executor.kafkaUser.caCertSecret` | `my-cluster-cluster-ca-cert` | Secret (app ns) with the cluster CA as `ca.crt`. |
+| `executor.terminationGracePeriodSeconds` | unset | Rendered on the executor Deployment pod spec only when set; unset keeps the Kubernetes default (30 s). The task-file lock path needs ≥ 250 s. |
 | `executor.podSecurityContext` / `securityContext` | `{}` / hardened | Pod/container security contexts. |
 | `executor.resources` | 20m/20Mi → 500m/50Mi | Requests/limits. |
 
@@ -226,6 +227,7 @@ default) the single legacy `agent-task-executor` Deployment renders unchanged.
 | `executors[].kafkaBrokers` | `executor.kafkaBrokers` | Kafka bootstrap brokers. Required when not inherited. |
 | `executors[].image.repository` / `image.tag` | `executor.image` | Image repo/tag; empty tag → chart `appVersion`. |
 | `executors[].logLevel` | `executor.logLevel` | Log verbosity. |
+| `executors[].terminationGracePeriodSeconds` | `executor.terminationGracePeriodSeconds` | Rendered on that executor's pod spec when set; unset renders nothing. |
 | `executors[].consumerGroup` | `executor.consumerGroup` | Rendered as `CONSUMER_GROUP` on that executor; per-entry value wins, empty = nothing rendered. |
 | `executors[].stageFilter` | `executor.stageFilter` | Rendered as `STAGE_FILTER` on that executor; a per-entry value (including `false`) wins, otherwise `executor.stageFilter` is inherited, neither set = nothing rendered. |
 | `executors[].runUntagged` | `executor.runUntagged` | Rendered as `RUN_UNTAGGED` on that executor; a per-entry value (including `false`) wins, otherwise `executor.runUntagged` is inherited, neither set = nothing rendered. |

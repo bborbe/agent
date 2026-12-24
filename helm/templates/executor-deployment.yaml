@@ -45,6 +45,10 @@ spec:
       affinity:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- $grace := .Values.executor.terminationGracePeriodSeconds }}
+      {{- if not (kindIs "invalid" $grace) }}
+      terminationGracePeriodSeconds: {{ $grace }}
+      {{- end }}
       containers:
         - name: service
           image: {{ include "agent.executor.image" . | quote }}
@@ -275,6 +279,13 @@ spec:
       {{- with $.Values.affinity }}
       affinity:
         {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- $grace := $.Values.executor.terminationGracePeriodSeconds }}
+      {{- if hasKey $e "terminationGracePeriodSeconds" }}
+      {{- $grace = $e.terminationGracePeriodSeconds }}
+      {{- end }}
+      {{- if not (kindIs "invalid" $grace) }}
+      terminationGracePeriodSeconds: {{ $grace }}
       {{- end }}
       containers:
         - name: service
