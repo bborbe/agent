@@ -1951,6 +1951,42 @@ else
 	echo "OK: a2a-httproute-noparent rejects a missing parentGateway.name"
 fi
 
+if ! "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute.yaml" \
+	--show-only templates/a2a-worker-controller-healthcheckpolicy.yaml >"$tmpdir/a2a-healthcheck.out" 2>&1; then
+	echo "FAIL: a2a-healthcheck: render failed"
+	cat "$tmpdir/a2a-healthcheck.out"
+	fail=1
+else
+	missing=""
+	grep -q '^kind: HealthCheckPolicy$' "$tmpdir/a2a-healthcheck.out" || missing="$missing kind"
+	grep -q 'requestPath: "/healthz"' "$tmpdir/a2a-healthcheck.out" || missing="$missing path"
+	grep -q 'port: 9090' "$tmpdir/a2a-healthcheck.out" || missing="$missing port"
+	grep -q 'name: a2a-worker-controller-octopus' "$tmpdir/a2a-healthcheck.out" || missing="$missing target"
+	if [ -n "$missing" ]; then
+		echo "FAIL: a2a-healthcheck: missing$missing"
+		cat "$tmpdir/a2a-healthcheck.out"
+		fail=1
+	else
+		echo "OK: a2a-healthcheck renders the HealthCheckPolicy for the controller Service"
+	fi
+fi
+
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute-off.yaml" 2>/dev/null | grep -q '^kind: HealthCheckPolicy$'; then
+	echo "FAIL: a2a-healthcheck-off: the HealthCheckPolicy rendered while httpRoute.enabled is false"
+	fail=1
+else
+	echo "OK: a2a-healthcheck-off renders no HealthCheckPolicy"
+fi
+
+awk '/^  httpRoute:$/{print; print "    healthCheckPath: \"\""; next} {print}' \
+	"$tmpdir/a2a-httproute.yaml" >"$tmpdir/a2a-healthcheck-empty.yaml"
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-healthcheck-empty.yaml" 2>/dev/null | grep -q '^kind: HealthCheckPolicy$'; then
+	echo "FAIL: a2a-healthcheck-empty: the HealthCheckPolicy rendered with healthCheckPath empty"
+	fail=1
+else
+	echo "OK: a2a-healthcheck-empty opts out with healthCheckPath empty"
+fi
+
 if [ "$fail" -ne 0 ]; then
 	exit 1
 fi
