@@ -17,7 +17,7 @@ import (
 	kafkamocks "github.com/bborbe/kafka/mocks"
 	libtime "github.com/bborbe/time"
 	timemocks "github.com/bborbe/time/mocks"
-	"github.com/bborbe/vault-cli/pkg/domain"
+	"github.com/bborbe/vault/pkg/domain"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 

@@ -9,7 +9,7 @@ import (
 	"fmt"
 
 	"github.com/bborbe/errors"
-	"github.com/bborbe/vault-cli/pkg/domain"
+	"github.com/bborbe/vault/pkg/domain"
 )
 
 // Agent is a composed list of phases. Build via NewAgent.

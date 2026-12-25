@@ -4,7 +4,7 @@
 
 package lib
 
-import "github.com/bborbe/vault-cli/pkg/domain"
+import "github.com/bborbe/vault/pkg/domain"
 
 // Phase ties a phase name to an ordered list of steps.
 //

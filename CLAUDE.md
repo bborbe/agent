@@ -133,7 +133,7 @@ This project follows the [coding-guidelines](https://github.com/bborbe/coding-gu
 
 ## Task Enums (source of truth)
 
-Defined in `github.com/bborbe/vault-cli/pkg/domain`.
+Defined in `github.com/bborbe/vault/pkg/domain`.
 
 **TaskStatus** (`task_status.go`): `todo`, `in_progress`, `completed`, `backlog`, `hold`, `aborted`
 - Aliases normalized by `NormalizeTaskStatus`: `done`→`completed`, `current`→`in_progress`, `next`→`todo`, `deferred`→`hold`

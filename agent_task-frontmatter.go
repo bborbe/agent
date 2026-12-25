@@ -7,7 +7,7 @@ package lib
 import (
 	"time"
 
-	"github.com/bborbe/vault-cli/pkg/domain"
+	"github.com/bborbe/vault/pkg/domain"
 )
 
 // TaskFrontmatter is a generic map of frontmatter key-value pairs.
