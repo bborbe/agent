@@ -8,6 +8,10 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
+## Unreleased
+
+- refactor: switch vault domain types from github.com/bborbe/vault-cli/pkg/domain to github.com/bborbe/vault/pkg/domain
+
 ## v0.159.0
 
 - feat(helm): chart 0.23.30 adds `a2aWorkerController.workerHealthCheckPath` — when set (gateway mode), the controller Deployment gets `WORKER_HEALTH_CHECK_PATH` and its Role a `networking.gke.io` `healthcheckpolicies` create grant, so each worker Service gets a GKE `HealthCheckPolicy` pointing the gateway's backend health check at that path (the default `GET /` answers 404 → backend UNHEALTHY → 503 `no healthy upstream`); render cases in `hack/test-helm-render.sh` cover the env + RBAC rule and their absence by default.
