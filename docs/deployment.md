@@ -27,8 +27,9 @@ Env files loaded by BRANCH:
 
 ```bash
 # Bump log level temporarily (auto-resets after 5 min)
-curl https://dev.quant.benjamin-borbe.de/admin/agent-task-controller/setloglevel/3
-curl https://prod.quant.benjamin-borbe.de/admin/agent-task-controller/setloglevel/3
+# Replace <dev-controller-host> / <prod-controller-host> with your controller hosts
+curl https://<dev-controller-host>/admin/agent-task-controller/setloglevel/3
+curl https://<prod-controller-host>/admin/agent-task-controller/setloglevel/3
 
 # Check pod status
 kubectlquant -n dev get pods -l app=agent-task-controller
