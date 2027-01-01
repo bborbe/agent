@@ -8,6 +8,10 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
+## Unreleased
+
+- chore: update github.com/a2aproject/a2a-go/v2 to v2.9.0, github.com/bborbe/collection to v1.21.13, github.com/bborbe/cqrs to v0.6.22, github.com/bborbe/errors to v1.7.5, github.com/bborbe/http to v1.29.4, github.com/bborbe/kafka to v1.31.1, github.com/bborbe/log to v1.7.14, github.com/bborbe/metrics to v0.6.19, github.com/bborbe/time to v1.27.34, github.com/bborbe/validation to v1.5.16, github.com/bborbe/vault to v0.13.3, github.com/onsi/ginkgo/v2 to v2.41.2, github.com/onsi/gomega to v1.47.8
+
 ## v0.159.2
 
 - fix: `hack/test-helm-render.sh` no longer pipes into `grep -q` under `pipefail`, where the early exit could kill the producer with SIGPIPE and report a matching check as failed (seen in the alpine agent image)
