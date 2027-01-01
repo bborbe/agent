@@ -8,6 +8,10 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
+## Unreleased
+
+- fix: `hack/test-helm-render.sh` no longer pipes into `grep -q` under `pipefail`, where the early exit could kill the producer with SIGPIPE and report a matching check as failed (seen in the alpine agent image)
+
 ## v0.159.1
 
 - refactor: switch vault domain types from github.com/bborbe/vault-cli/pkg/domain to github.com/bborbe/vault/pkg/domain

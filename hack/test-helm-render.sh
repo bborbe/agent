@@ -14,6 +14,14 @@
 
 set -euo pipefail
 
+# Pipe checks use `grep -c PATTERN >/dev/null`, never `grep -q`. Under
+# `set -o pipefail` a `grep -q` that exits on its first match closes the pipe,
+# the producer (busybox grep/awk in the alpine agent image) dies with SIGPIPE
+# (141), and the pipeline reads as a failure although the pattern matched.
+# Observed 2027-01-01 on the github-update-go-agent pod: `make test-helm` failed
+# there (`sandbox-dev: policy has no policyTypes`, `quota-precedence-conc-only`)
+# while passing on macOS. `grep -c` reads its input to EOF, so no SIGPIPE.
+
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
@@ -471,10 +479,10 @@ run_sandbox_case() {
 
 	# Egress-only: declaring nothing for ingress keeps it unrestricted, which is
 	# intended — but the policy must not silently grow an ingress rule.
-	if ! grep -A40 'name: agent-sandbox-egress' "$out" | grep -q 'policyTypes'; then
+	if ! grep -A40 'name: agent-sandbox-egress' "$out" | grep -c 'policyTypes' >/dev/null; then
 		echo "FAIL: sandbox-$env: policy has no policyTypes"; fail=1; return
 	fi
-	if grep -A40 'name: agent-sandbox-egress' "$out" | grep -q 'ingress:'; then
+	if grep -A40 'name: agent-sandbox-egress' "$out" | grep -c 'ingress:' >/dev/null; then
 		echo "FAIL: sandbox-$env: policy declares ingress, expected egress-only"; fail=1; return
 	fi
 	if ! grep -q 'helm.sh/resource-policy: keep' "$out"; then
@@ -828,7 +836,7 @@ for want in pushgateway.monitoring sentry-proxy.prod vault-obsidian-personal.pro
 	vault-obsidian-openclaw.prod vault-obsidian-trading.prod frontend-gateway.prod \
 	frontend-strategy.prod vault-api-openclaw.prod git-rest-openclaw.prod \
 	claude-code-router-test.test; do
-	if printf ',%s,' "$short_value" | grep -qF ",$want,"; then
+	if printf ',%s,' "$short_value" | grep -cF ",$want," >/dev/null; then
 		echo "OK: proxy-short-names has $want"
 	else
 		echo "FAIL: proxy-short-names: NO_PROXY missing $want (got: $short_value)"
@@ -852,7 +860,7 @@ if [ -z "$drift_apps" ]; then
 	fail=1
 fi
 for app in $drift_apps; do
-	if printf ',%s,' "$short_value" | grep -qF ",$app."; then
+	if printf ',%s,' "$short_value" | grep -cF ",$app." >/dev/null; then
 		echo "OK: proxy-drift $app"
 	else
 		echo "FAIL: proxy-drift: egress peer app=$app has no NO_PROXY host"
@@ -1113,7 +1121,7 @@ for pair in "conc-only 2" "max-only 4" "neither 1"; do
 	# IFS-read, not `set -- $pair`: zsh does not word-split an unquoted
 	# expansion, so `$1` would take the whole string and `$2` would stay empty.
 	IFS=' ' read -r qname qwant <<<"$pair"
-	if quota_pods "$prec_out" | grep -qx "$qname $qwant"; then
+	if quota_pods "$prec_out" | grep -cx "$qname $qwant" >/dev/null; then
 		echo "OK: quota-precedence-$qname"
 	else
 		echo "FAIL: quota-precedence-$qname: want pods $qwant, got '$(quota_pods "$prec_out" | grep "^$qname " | head -1)'"
@@ -1205,7 +1213,7 @@ elif ! grep -q 'app: agent' <<<"$trading_policy"; then
 elif grep -q 'ingress:' <<<"$trading_policy"; then
 	echo "FAIL: domains-policies: a domain policy declares ingress, expected egress-only"
 	fail=1
-elif ! grep -q 'policyTypes:' <<<"$trading_policy" || grep -q -- '- Ingress' <<<"$trading_policy"; then
+elif ! grep -q 'policyTypes:' <<<"$trading_policy" || grep -c -- '- Ingress' <<<"$trading_policy" >/dev/null; then
 	echo "FAIL: domains-policies: a domain policy does not declare policyTypes: [Egress] only"
 	fail=1
 elif ! grep -q 'app: sentry-proxy' <<<"$dev_policy" || ! grep -q 'metadata.name: kafka' <<<"$dev_policy"; then
@@ -1772,7 +1780,7 @@ fi
 sed '/^  env:/,/^    SKIP_CRC_CORRUPTION/d; /^    env:/,/^      SKIP_CRC_CORRUPTION/d' \
 	"$tmpdir/exec-env.yaml" >"$tmpdir/exec-env-empty.yaml"
 if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/exec-env-empty.yaml" \
-	--show-only templates/executor-deployment.yaml 2>/dev/null | grep -q 'SKIP_CRC_CORRUPTION'; then
+	--show-only templates/executor-deployment.yaml 2>/dev/null | grep -c 'SKIP_CRC_CORRUPTION' >/dev/null; then
 	echo "FAIL: exec-env-empty: a passthrough key rendered with no env configured"
 	fail=1
 else
@@ -1908,7 +1916,7 @@ else
 	fi
 fi
 
-if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute.yaml" 2>/dev/null | grep -q '^kind: Ingress$'; then
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute.yaml" 2>/dev/null | grep -c '^kind: Ingress$' >/dev/null; then
 	echo "FAIL: a2a-httproute: the Ingress rendered alongside the HTTPRoute"
 	fail=1
 else
@@ -1916,10 +1924,10 @@ else
 fi
 
 sed 's|^    enabled: true$|    enabled: false|' "$tmpdir/a2a-httproute.yaml" >"$tmpdir/a2a-httproute-off.yaml"
-if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute-off.yaml" 2>/dev/null | grep -q '^kind: HTTPRoute$'; then
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute-off.yaml" 2>/dev/null | grep -c '^kind: HTTPRoute$' >/dev/null; then
 	echo "FAIL: a2a-httproute-off: the HTTPRoute rendered while httpRoute.enabled is false"
 	fail=1
-elif ! "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute-off.yaml" 2>/dev/null | grep -q '^kind: Ingress$'; then
+elif ! "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute-off.yaml" 2>/dev/null | grep -c '^kind: Ingress$' >/dev/null; then
 	echo "FAIL: a2a-httproute-off: the Ingress did not render when httpRoute.enabled is false"
 	fail=1
 else
@@ -1971,7 +1979,7 @@ else
 	fi
 fi
 
-if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute-off.yaml" 2>/dev/null | grep -q '^kind: HealthCheckPolicy$'; then
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute-off.yaml" 2>/dev/null | grep -c '^kind: HealthCheckPolicy$' >/dev/null; then
 	echo "FAIL: a2a-healthcheck-off: the HealthCheckPolicy rendered while httpRoute.enabled is false"
 	fail=1
 else
@@ -1980,7 +1988,7 @@ fi
 
 awk '/^  httpRoute:$/{print; print "    healthCheckPath: \"\""; next} {print}' \
 	"$tmpdir/a2a-httproute.yaml" >"$tmpdir/a2a-healthcheck-empty.yaml"
-if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-healthcheck-empty.yaml" 2>/dev/null | grep -q '^kind: HealthCheckPolicy$'; then
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-healthcheck-empty.yaml" 2>/dev/null | grep -c '^kind: HealthCheckPolicy$' >/dev/null; then
 	echo "FAIL: a2a-healthcheck-empty: the HealthCheckPolicy rendered with healthCheckPath empty"
 	fail=1
 else
@@ -2018,11 +2026,11 @@ else
 	echo "OK: a2a-workergateway-rbac grants httproutes create"
 fi
 
-if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute.yaml" 2>/dev/null | grep -q 'WORKER_GATEWAY_NAME'; then
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute.yaml" 2>/dev/null | grep -c 'WORKER_GATEWAY_NAME' >/dev/null; then
 	echo "FAIL: a2a-workergateway-off: WORKER_GATEWAY_NAME rendered without workerGatewayName"
 	fail=1
 elif "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-httproute.yaml" \
-	--show-only templates/a2a-worker-controller-rbac.yaml 2>/dev/null | grep -q 'gateway.networking.k8s.io'; then
+	--show-only templates/a2a-worker-controller-rbac.yaml 2>/dev/null | grep -c 'gateway.networking.k8s.io' >/dev/null; then
 	echo "FAIL: a2a-workergateway-off: httproutes RBAC rendered without workerGatewayName"
 	fail=1
 else
@@ -2059,11 +2067,11 @@ else
 	echo "OK: a2a-workerhc-rbac grants healthcheckpolicies create"
 fi
 
-if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-workergateway.yaml" 2>/dev/null | grep -q 'WORKER_HEALTH_CHECK_PATH'; then
+if "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-workergateway.yaml" 2>/dev/null | grep -c 'WORKER_HEALTH_CHECK_PATH' >/dev/null; then
 	echo "FAIL: a2a-workerhc-off: WORKER_HEALTH_CHECK_PATH rendered without workerHealthCheckPath"
 	fail=1
 elif "$helm_bin" template x "$CHART_DIR" -f "$tmpdir/a2a-workergateway.yaml" \
-	--show-only templates/a2a-worker-controller-rbac.yaml 2>/dev/null | grep -q 'healthcheckpolicies'; then
+	--show-only templates/a2a-worker-controller-rbac.yaml 2>/dev/null | grep -c 'healthcheckpolicies' >/dev/null; then
 	echo "FAIL: a2a-workerhc-off: healthcheckpolicies RBAC rendered without workerHealthCheckPath"
 	fail=1
 else
