@@ -8,7 +8,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
-## Unreleased
+## v0.159.2
 
 - fix: `hack/test-helm-render.sh` no longer pipes into `grep -q` under `pipefail`, where the early exit could kill the producer with SIGPIPE and report a matching check as failed (seen in the alpine agent image)
 
