@@ -51,8 +51,8 @@ var _ = Describe("TaskPatchFields", func() {
 
 	It("has the expected size for each set", func() {
 		Expect(lib.TaskTypedFields()).To(HaveLen(20))
-		Expect(lib.TaskPipelineFields()).To(HaveLen(50))
-		Expect(lib.TaskPatchFields()).To(HaveLen(70))
+		Expect(lib.TaskPipelineFields()).To(HaveLen(51))
+		Expect(lib.TaskPatchFields()).To(HaveLen(71))
 	})
 
 	It("returns an independent copy from TaskTypedFields", func() {
@@ -121,6 +121,11 @@ var _ = Describe("TaskPatchFields", func() {
 
 		It("admits a synthetic future metrics key", func() {
 			Expect(lib.TaskPatchFieldAdmitted("metrics_not_yet_invented")).To(BeTrue())
+		})
+
+		It("admits claude_session_host, which the executor sends with claude_session_id", func() {
+			Expect(lib.TaskPatchFieldAdmitted("claude_session_host")).To(BeTrue())
+			Expect(lib.TaskPipelineFields()).To(HaveKey("claude_session_host"))
 		})
 
 		It("rejects an unknown non-namespace key", func() {
