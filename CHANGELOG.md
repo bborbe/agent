@@ -8,7 +8,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
-## Unreleased
+## v0.160.0
 
 - feat: admit `claude_session_host` as a task pipeline field, so the vault API accepts and the task controller keeps the machine that created `claude_session_id`. Deploy a vault API carrying this version before any writer that sends the field: an API without it refuses the whole request. Task: 8f46f9fd-0394-4bc2-9bfd-46078640db6e
 
